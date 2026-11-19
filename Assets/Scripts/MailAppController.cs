@@ -19,12 +19,17 @@ public class MailAppController : MonoBehaviour
     [Header("メールデータ（メール一覧の上から順に対応）")]
     [SerializeField] private List<MailEntry> mails = new List<MailEntry>();
 
+    [SerializeField] private TMP_FontAsset overrideFont;
+
     private GameObject detailPanel;
     private TextMeshProUGUI subjectText;
     private TextMeshProUGUI senderText;
     private TextMeshProUGUI dateText;
     private TextMeshProUGUI bodyText;
     private ScrollRect bodyScroll;
+    private TextMeshProUGUI previewHeader;
+    private TextMeshProUGUI previewBody;
+    private GameObject previewPanel;
 
     void Start()
     {
@@ -33,30 +38,28 @@ public class MailAppController : MonoBehaviour
 
         if (listPanel == null || detailPanel == null) return;
 
-        TMP_FontAsset font = GetListFont(listPanel);
+        TMP_FontAsset font = overrideFont != null ? overrideFont : GetListFont(listPanel);
 
         var panelImage = detailPanel.GetComponent<Image>();
         if (panelImage != null) panelImage.color = new Color(1f, 1f, 1f, 0.97f);
 
         BuildDetailView(detailPanel.transform, font);
-        FixAllTexts();
+        ApplyFontToAllTexts(font);
+        BuildPreview(font);
         BindMailButtons(listPanel);
     }
 
-    private const char LongSoundMark = 'ー';
-    private const char HorizontalBar = '―';
-
-    private static string FixLongMarks(string s)
+    private void ApplyFontToAllTexts(TMP_FontAsset font)
     {
-        return string.IsNullOrEmpty(s) ? s : s.Replace(LongSoundMark, HorizontalBar);
-    }
-
-    private void FixAllTexts()
-    {
+        if (font == null) return;
         foreach (var tmp in GetComponentsInChildren<TextMeshProUGUI>(true))
         {
-            if (!string.IsNullOrEmpty(tmp.text) && tmp.text.IndexOf(LongSoundMark) >= 0)
-                tmp.text = FixLongMarks(tmp.text);
+            tmp.font = font;
+            if (font.material != null) tmp.fontSharedMaterial = font.material;
+            if (tmp.fontStyle != FontStyles.Normal)
+                tmp.fontStyle = FontStyles.Normal;
+            tmp.fontFeatures = new List<UnityEngine.TextCore.OTL_FeatureTag>();
+            tmp.ForceMeshUpdate();
         }
     }
 
@@ -165,6 +168,45 @@ public class MailAppController : MonoBehaviour
         bodyScroll.content = bodyRt;
     }
 
+    private void BuildPreview(TMP_FontAsset font)
+    {
+        var panelGo = new GameObject("MailPreview_Panel", typeof(RectTransform));
+        panelGo.transform.SetParent(transform, false);
+        previewPanel = panelGo;
+        var rt = panelGo.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.405f, 0.025f);
+        rt.anchorMax = new Vector2(0.99f, 0.485f);
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+
+        previewHeader = CreateText("PreviewHeader", rt, font, 20, TextAlignmentOptions.TopLeft, new Color(0.1f, 0.1f, 0.1f));
+        var hr = previewHeader.rectTransform;
+        hr.anchorMin = new Vector2(0.15f, 0.72f);
+        hr.anchorMax = new Vector2(0.95f, 0.97f);
+        hr.offsetMin = Vector2.zero;
+        hr.offsetMax = Vector2.zero;
+
+        previewBody = CreateText("PreviewBody", rt, font, 17, TextAlignmentOptions.TopLeft, new Color(0.25f, 0.25f, 0.25f));
+        var br = previewBody.rectTransform;
+        br.anchorMin = new Vector2(0.05f, 0.05f);
+        br.anchorMax = new Vector2(0.95f, 0.70f);
+        br.offsetMin = Vector2.zero;
+        br.offsetMax = Vector2.zero;
+
+        UpdatePreview(0);
+    }
+
+    private void UpdatePreview(int index)
+    {
+        if (previewHeader == null || index < 0 || index >= mails.Count) return;
+        var mail = mails[index];
+        previewHeader.text = mail.sender + "  <color=#777777>" + mail.date + "</color>\n"
+            + "<size=80%>" + mail.subject + "</size>";
+        string body = mail.body.Replace("\r", "").Replace("\n", " ");
+        if (body.Length > 70) body = body.Substring(0, 70) + "…";
+        previewBody.text = body;
+    }
+
     private TextMeshProUGUI CreateText(string name, Transform parent, TMP_FontAsset font, float fontSize, TextAlignmentOptions alignment, Color color)
     {
         var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
@@ -177,6 +219,17 @@ public class MailAppController : MonoBehaviour
         text.raycastTarget = false;
         text.textWrappingMode = TextWrappingModes.Normal;
         return text;
+    }
+
+    void OnDisable()
+    {
+        if (previewPanel != null) previewPanel.SetActive(false);
+    }
+
+    void Update()
+    {
+        if (previewPanel != null)
+            previewPanel.SetActive(detailPanel == null || !detailPanel.activeSelf);
     }
 
     private void BindMailButtons(Transform listPanel)
@@ -195,11 +248,11 @@ public class MailAppController : MonoBehaviour
         if (index < 0 || index >= mails.Count) return;
 
         var mail = mails[index];
-        subjectText.text = FixLongMarks(string.IsNullOrEmpty(mail.subject) ? "(件名なし)" : mail.subject);
-        senderText.text = FixLongMarks("差出人: " + mail.sender
-            + (string.IsNullOrEmpty(mail.email) ? "" : $" <{mail.email}>"));
-        dateText.text = FixLongMarks(string.IsNullOrEmpty(mail.date) ? "" : $"受信日時: {mail.date}");
-        bodyText.text = FixLongMarks(mail.body);
+        subjectText.text = string.IsNullOrEmpty(mail.subject) ? "(件名なし)" : mail.subject;
+        senderText.text = "差出人: " + mail.sender
+            + (string.IsNullOrEmpty(mail.email) ? "" : $" <{mail.email}>");
+        dateText.text = string.IsNullOrEmpty(mail.date) ? "" : $"受信日時: {mail.date}";
+        bodyText.text = mail.body;
 
         bodyScroll.verticalNormalizedPosition = 1f;
         if (detailPanel != null) detailPanel.SetActive(true);

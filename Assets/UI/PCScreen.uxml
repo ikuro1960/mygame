@@ -1,0 +1,111 @@
+<UXML xmlns="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <Style src="PCScreen.uss"/>
+    <VisualElement name="DesktopRoot">
+        <!-- 壁紙の光彩（白い円形グラデーションをUSSで着色） -->
+        <VisualElement class="wall-glow wall-glow-a"/>
+        <VisualElement class="wall-glow wall-glow-b"/>
+
+        <!-- デスクトップアイコン -->
+        <Button name="IconMemoButton" class="desk-icon" style="left: 40px; top: 48px;">
+            <VisualElement class="icon-tile memo-tile">
+                <VisualElement class="tile-shine"/>
+                <Label name="MemoGlyph" class="icon-glyph" text="≡"/>
+            </VisualElement>
+            <Label class="icon-label" text="メモ"/>
+        </Button>
+        <Button name="IconMailButton" class="desk-icon" style="left: 40px; top: 172px;">
+            <VisualElement class="icon-tile mail-tile">
+                <VisualElement class="tile-shine"/>
+                <Label name="MailGlyph" class="icon-glyph" text="@"/>
+            </VisualElement>
+            <Label class="icon-label" text="メール"/>
+        </Button>
+
+        <!-- デスクトップ時計ウィジェット -->
+        <VisualElement class="desk-clock-box">
+            <Label name="DeskClockTime" class="desk-clock-time" text="00:00"/>
+            <Label name="DeskClockDate" class="desk-clock-date" text=""/>
+        </VisualElement>
+
+        <!-- タスクバー（Windows 11風・中央アイコン） -->
+        <VisualElement name="Taskbar">
+            <VisualElement class="taskbar-center">
+                <VisualElement class="start-dot"/>
+                <VisualElement class="search-pill">
+                    <Label class="search-text" text="検索"/>
+                </VisualElement>
+                <Button name="DockMailButton" class="dock-item mail-tile">
+                    <VisualElement class="tile-shine"/>
+                    <Label name="DockMailGlyph" class="dock-glyph" text="@"/>
+                </Button>
+                <Button name="DockMemoButton" class="dock-item memo-tile">
+                    <VisualElement class="tile-shine"/>
+                    <Label name="DockMemoGlyph" class="dock-glyph" text="≡"/>
+                </Button>
+            </VisualElement>
+            <Label name="TaskbarClock" class="taskbar-clock" text="00:00&#10;1/1"/>
+        </VisualElement>
+
+        <!-- メールウィンドウ（USSのみで描画） -->
+        <VisualElement name="MailWindow">
+            <VisualElement class="mail-titlebar">
+                <Label class="mail-title" text="受信トレイ"/>
+                <Button name="MailCloseButton" class="window-close" text="&#215;"/>
+            </VisualElement>
+            <VisualElement class="mail-toolbar">
+                <VisualElement class="search-box">
+                    <Label class="search-label" text="検索"/>
+                </VisualElement>
+                <VisualElement class="tb-spacer"/>
+                <Button class="tool-btn" text="&#8592;"/>
+                <Button class="tool-btn" text="&#8594;"/>
+            </VisualElement>
+            <VisualElement class="mail-body">
+                <ScrollView name="MailList" class="mail-list"/>
+                <VisualElement class="mail-rightpane">
+                    <VisualElement class="mail-emptycard"/>
+                    <VisualElement name="PreviewBox" class="preview-card">
+                        <VisualElement class="preview-head-row">
+                            <VisualElement name="PreviewAvatar" class="preview-avatar">
+                                <Label name="PreviewAvatarText" class="preview-avatar-text"/>
+                            </VisualElement>
+                            <VisualElement class="preview-head-col">
+                                <Label name="PreviewHeader" class="preview-header"/>
+                                <Label name="PreviewSubject" class="preview-subject"/>
+                            </VisualElement>
+                        </VisualElement>
+                        <VisualElement class="preview-divider"/>
+                        <ScrollView class="preview-scroll">
+                            <Label name="PreviewBody" class="preview-body"/>
+                        </ScrollView>
+                    </VisualElement>
+                </VisualElement>
+            </VisualElement>
+        </VisualElement>
+
+        <!-- メール詳細オーバーレイ -->
+        <VisualElement name="MailDetail">
+            <Label name="DetailSubject" class="detail-subject"/>
+            <VisualElement name="HeaderBox" class="detail-header-box">
+                <Label name="DetailSender" class="detail-sender"/>
+                <Label name="DetailDate" class="detail-date"/>
+            </VisualElement>
+            <VisualElement class="detail-divider"/>
+            <ScrollView name="DetailScroll" class="detail-scroll">
+                <Label name="DetailBody" class="detail-body"/>
+            </ScrollView>
+            <Button name="DetailBackButton" class="detail-back" text="&#8592;"/>
+        </VisualElement>
+
+        <!-- メモ帳ウィンドウ -->
+        <VisualElement name="MemoWindow">
+            <VisualElement class="memo-titlebar">
+                <Label class="memo-title" text="取材メモ.txt"/>
+                <Button name="MemoCloseButton" class="window-close" text="&#215;"/>
+            </VisualElement>
+            <ScrollView class="memo-scroll">
+                <Label name="MemoText" class="memo-text"/>
+            </ScrollView>
+        </VisualElement>
+    </VisualElement>
+</UXML>

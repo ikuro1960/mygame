@@ -1,0 +1,653 @@
+/* ===== デスクトップ ===== */
+#DesktopRoot {
+    flex-grow: 1;
+    background-color: rgb(8, 13, 26);
+}
+
+.wall-glow {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.wall-glow-a {
+    left: -8%;
+    top: -18%;
+    width: 75%;
+    height: 75%;
+    -unity-background-image-tint-color: rgba(70, 120, 255, 0.55);
+}
+
+.wall-glow-b {
+    right: -12%;
+    bottom: -15%;
+    width: 70%;
+    height: 70%;
+    -unity-background-image-tint-color: rgba(150, 80, 230, 0.40);
+}
+
+/* --- デスクトップアイコン --- */
+.desk-icon {
+    position: absolute;
+    width: 100px;
+    height: 108px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    margin: 0;
+    padding-top: 8px;
+    align-items: center;
+    border-radius: 10px;
+}
+
+.desk-icon:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.desk-icon:active {
+    background-color: rgba(255, 255, 255, 0.24);
+}
+
+.icon-tile {
+    width: 62px;
+    height: 62px;
+    border-radius: 15px;
+    align-items: center;
+    justify-content: center;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.tile-shine {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 1px;
+    height: 45%;
+    border-top-left-radius: 13px;
+    border-top-right-radius: 13px;
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.mail-tile {
+    background-color: rgb(52, 120, 235);
+}
+
+.memo-tile {
+    background-color: rgb(240, 178, 60);
+}
+
+.icon-glyph {
+    font-size: 34px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+}
+
+.icon-label {
+    margin-top: 7px;
+    font-size: 15px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgba(0, 0, 0, 0.6);
+}
+
+/* --- デスクトップ時計 --- */
+.desk-clock-box {
+    position: absolute;
+    right: 6%;
+    top: 10%;
+    align-items: flex-end;
+}
+
+.desk-clock-time {
+    font-size: 84px;
+    color: rgba(255, 255, 255, 0.92);
+    -unity-text-align: middle-right;
+}
+
+.desk-clock-date {
+    margin-top: 6px;
+    font-size: 22px;
+    color: rgba(255, 255, 255, 0.65);
+    -unity-text-align: middle-right;
+}
+
+/* --- タスクバー --- */
+#Taskbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 56px;
+    background-color: rgba(12, 16, 28, 0.78);
+    border-top-width: 1px;
+    border-top-color: rgba(255, 255, 255, 0.09);
+}
+
+.taskbar-center {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.start-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    background-color: rgb(86, 140, 255);
+    margin-right: 14px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.search-pill {
+    width: 170px;
+    height: 34px;
+    margin-right: 14px;
+    padding-left: 16px;
+    border-radius: 17px;
+    background-color: rgba(255, 255, 255, 0.09);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.16);
+    justify-content: center;
+}
+
+.search-text {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.55);
+    -unity-text-align: middle-left;
+}
+
+.dock-item {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    margin-left: 4px;
+    margin-right: 4px;
+    align-items: center;
+    justify-content: center;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.dock-item:hover {
+    scale: 1.12;
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.dock-glyph {
+    font-size: 22px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+}
+
+.taskbar-clock {
+    position: absolute;
+    right: 20px;
+    top: 0;
+    bottom: 0;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.9);
+    -unity-text-align: middle-right;
+    white-space: normal;
+}
+
+/* ===== メールウィンドウ ===== */
+#MailWindow {
+    position: absolute;
+    left: 1.5%;
+    top: 4%;
+    right: 46.5%;
+    bottom: 8%;
+    background-color: rgba(250, 250, 252, 0.97);
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.10);
+    visibility: hidden;
+}
+
+.mail-titlebar {
+    height: 52px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 20px;
+    padding-right: 10px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+.mail-title {
+    flex-grow: 1;
+    font-size: 21px;
+    -unity-font-style: bold;
+    color: rgb(28, 28, 32);
+    -unity-text-align: middle-left;
+}
+
+.window-close {
+    width: 46px;
+    height: 46px;
+    font-size: 24px;
+    color: rgb(90, 90, 95);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: 23px;
+    -unity-text-align: middle-center;
+}
+
+.window-close:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+    color: rgb(20, 20, 20);
+}
+
+.mail-toolbar {
+    height: 52px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 16px;
+    padding-right: 16px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+.search-box {
+    width: 240px;
+    height: 34px;
+    padding-left: 16px;
+    border-radius: 17px;
+    background-color: rgb(238, 240, 245);
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.06);
+    justify-content: center;
+}
+
+.search-label {
+    font-size: 15px;
+    color: rgb(150, 152, 158);
+    -unity-text-align: middle-left;
+}
+
+.tb-spacer {
+    flex-grow: 1;
+}
+
+.tool-btn {
+    width: 44px;
+    height: 44px;
+    margin-left: 6px;
+    font-size: 19px;
+    color: rgb(80, 82, 88);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-right: 0;
+    padding: 0;
+    border-radius: 18px;
+    -unity-text-align: middle-center;
+}
+
+.tool-btn:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.mail-body {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+/* --- メール一覧 --- */
+.mail-list {
+    width: 38%;
+    border-right-width: 1px;
+    border-right-color: rgba(0, 0, 0, 0.08);
+}
+
+.mail-item {
+    width: 100%;
+    height: 62px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 14px;
+    padding-right: 10px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(0, 0, 0, 0.06);
+    margin: 0;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.mail-item:hover {
+    background-color: rgba(70, 120, 240, 0.10);
+}
+
+.mi-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.mi-avatar-text {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+}
+
+.mi-col {
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.mi-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.mi-sender {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(30, 30, 34);
+    white-space: nowrap;
+    overflow: hidden;
+    -unity-text-overflow-mode: ellipsis;
+    -unity-text-align: middle-left;
+}
+
+.mi-date {
+    flex-shrink: 0;
+    margin-left: 8px;
+    font-size: 12px;
+    color: rgb(140, 142, 148);
+    -unity-text-align: middle-right;
+    white-space: nowrap;
+}
+
+.mi-subject {
+    margin-top: 3px;
+    font-size: 14px;
+    color: rgb(90, 92, 98);
+    white-space: nowrap;
+    overflow: hidden;
+    -unity-text-overflow-mode: ellipsis;
+    -unity-text-align: upper-left;
+}
+
+/* --- 右ペイン --- */
+.mail-rightpane {
+    flex-grow: 1;
+}
+
+.mail-emptycard {
+    height: 40%;
+    margin: 14px;
+    background-color: rgb(241, 243, 247);
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.05);
+}
+
+.preview-card {
+    flex-grow: 1;
+    margin-left: 14px;
+    margin-right: 14px;
+    margin-bottom: 14px;
+    background-color: rgb(255, 255, 255);
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
+.preview-head-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 16px;
+}
+
+.preview-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 26px;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+    background-color: rgb(70, 120, 235);
+    flex-shrink: 0;
+}
+
+.preview-avatar-text {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+}
+
+.preview-head-col {
+    flex-grow: 1;
+}
+
+.preview-header {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(28, 28, 32);
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+.preview-subject {
+    margin-top: 2px;
+    font-size: 15px;
+    color: rgb(110, 112, 118);
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+.preview-divider {
+    height: 1px;
+    margin-left: 16px;
+    margin-right: 16px;
+    background-color: rgba(0, 0, 0, 0.07);
+}
+
+.preview-scroll {
+    flex-grow: 1;
+}
+
+.preview-body {
+    width: 100%;
+    font-size: 15px;
+    color: rgb(70, 72, 78);
+    padding: 16px;
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+
+/* ===== メール詳細 ===== */
+.anim-swap {
+    transition-property: opacity, translate;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out;
+}
+
+#MailDetail {
+    position: absolute;
+    left: 1.5%;
+    top: 4%;
+    right: 46.5%;
+    bottom: 8%;
+    background-color: rgba(250, 250, 252, 0.97);
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.10);
+    visibility: hidden;
+}
+
+.detail-back {
+    position: absolute;
+    right: 1.5%;
+    top: 0.8%;
+    width: 60px;
+    height: 60px;
+    font-size: 32px;
+    color: rgb(60, 62, 68);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: 30px;
+    -unity-text-align: middle-center;
+}
+
+.detail-back:hover {
+    background-color: rgba(0, 0, 0, 0.07);
+}
+
+.detail-subject {
+    position: absolute;
+    left: 3%;
+    right: 8%;
+    top: 1.5%;
+    height: 8%;
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: rgb(26, 26, 30);
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+.detail-header-box {
+    position: absolute;
+    left: 3%;
+    right: 3%;
+    top: 10%;
+    height: 8.5%;
+    background-color: rgb(240, 241, 245);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.05);
+}
+
+.detail-sender {
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    top: 8%;
+    height: 55%;
+    font-size: 19px;
+    color: rgb(51, 51, 56);
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+.detail-date {
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    bottom: 6%;
+    height: 34%;
+    font-size: 17px;
+    color: rgb(130, 132, 138);
+    -unity-text-align: middle-left;
+}
+
+.detail-divider {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 19.5%;
+    height: 1px;
+    background-color: rgba(0, 0, 0, 0.09);
+}
+
+.detail-scroll {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 20.5%;
+    bottom: 1.5%;
+}
+
+.detail-body {
+    width: 100%;
+    font-size: 20px;
+    color: rgb(45, 45, 50);
+    white-space: normal;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 12px;
+    -unity-text-align: upper-left;
+}
+
+/* ===== メモ帳 ===== */
+#MemoWindow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 58%;
+    height: 54%;
+    background-color: rgb(238, 232, 170);
+    border-radius: 4px;
+    visibility: hidden;
+}
+
+.memo-titlebar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 35px;
+    background-color: rgb(60, 60, 60);
+    flex-direction: row;
+}
+
+.memo-title {
+    flex-grow: 1;
+    font-size: 18px;
+    color: white;
+    padding-left: 10px;
+    -unity-text-align: middle-left;
+}
+
+#MemoWindow .window-close {
+    position: absolute;
+    right: 2px;
+    top: 0;
+    width: 44px;
+    height: 35px;
+    font-size: 22px;
+    color: white;
+}
+
+.memo-scroll {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 35px;
+    bottom: 0;
+}
+
+.memo-text {
+    width: 100%;
+    font-size: 22px;
+    color: black;
+    white-space: normal;
+    padding: 14px;
+    -unity-text-align: upper-left;
+}

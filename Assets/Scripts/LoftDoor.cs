@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 public class LoftDoor : MonoBehaviour
 {
     [Header("共通")]
-    [SerializeField] private float interactDistance = 3.5f;
+    [SerializeField] private float interactDistance = 6f;
 
     [Header("回転開閉（slideOffsetがゼロの時）")]
     [SerializeField] private float openAngle = 95f;      // 開く角度（度）
@@ -21,6 +21,11 @@ public class LoftDoor : MonoBehaviour
     private Vector3 rel;
     private float angle;
     private bool isOpen;
+    private Camera cam;
+
+    private static readonly System.Collections.Generic.List<LoftDoor> all = new();
+    void OnEnable() => all.Add(this);
+    void OnDisable() => all.Remove(this);
 
     void Awake()
     {
@@ -28,6 +33,9 @@ public class LoftDoor : MonoBehaviour
         initPos = transform.position;
         hingeWorld = transform.TransformPoint(hingeLocal);
         rel = transform.position - hingeWorld;
+
+        var r = GetComponentInChildren<Renderer>();
+        Debug.Log($"[LoftDoor] {name} pos={transform.position} bounds={(r != null ? r.bounds.ToString() : "none")}");
     }
 
     void Update()
@@ -52,7 +60,16 @@ public class LoftDoor : MonoBehaviour
         // 会話UI表示中などカーソルが出ている間は操作しない
         if (Cursor.lockState != CursorLockMode.Locked) return;
 
-        var cam = Camera.main;
+        if (cam == null)
+        {
+            cam = Camera.main;
+            if (cam == null)
+            {
+                var pm = FindFirstObjectByType<PlayerMovement>();
+                if (pm != null) cam = pm.GetComponentInChildren<Camera>(true);
+            }
+            if (cam == null) cam = FindFirstObjectByType<Camera>();
+        }
         if (cam == null) return;
 
         bool pressed =
@@ -60,11 +77,48 @@ public class LoftDoor : MonoBehaviour
             (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame);
         if (!pressed) return;
 
+        // レイキャストでドアを直接狙う
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
-        if (Physics.Raycast(ray, out var hit, interactDistance) &&
-            hit.collider.GetComponentInParent<LoftDoor>() == this)
+        LoftDoor best = null; float bestDist = float.MaxValue; float blockDist = float.MaxValue;
+        foreach (var hit in Physics.RaycastAll(ray, interactDistance))
+        {
+            var d = hit.collider.GetComponentInParent<LoftDoor>();
+            if (d != null && hit.distance < bestDist) { best = d; bestDist = hit.distance; }
+            else if (d == null && hit.distance < blockDist) { blockDist = hit.distance; }
+        }
+        if (blockDist < bestDist) best = null; // 手前にドア以外がある＝壁越し
+
+        // レイが当たらなくても、近くにいれば一番近いドアを開閉
+        if (best == null)
+        {
+            foreach (var d in all)
+            {
+                var r = d.GetComponentInChildren<Renderer>();
+                // ピボットが板から離れているモデルがあるので、bounds（見た目の範囲）で距離を測る
+                float dist = r != null
+                    ? Mathf.Sqrt(r.bounds.SqrDistance(cam.transform.position))
+                    : Vector3.Distance(cam.transform.position, d.transform.position);
+                if (dist < bestDist) { best = d; bestDist = dist; }
+            }
+            if (bestDist > 2.2f) { Debug.Log($"[LoftDoor] too far ({bestDist:F2}m)"); best = null; }
+
+            // 壁越しに開かないよう、カメラ→ドア間の視線を確認（途中にドア以外があれば不可）
+            if (best != null)
+            {
+                Vector3 target = best.GetComponentInChildren<Renderer>().bounds.center;
+                Vector3 dir = target - cam.transform.position;
+                if (Physics.Raycast(cam.transform.position, dir.normalized, out var block, dir.magnitude - 0.1f)
+                    && block.collider.GetComponentInParent<LoftDoor>() != best)
+                {
+                    best = null;
+                }
+            }
+        }
+
+        if (best == this)
         {
             isOpen = !isOpen;
+            Debug.Log($"[LoftDoor] toggle {name} → {(isOpen ? "open" : "close")}");
         }
     }
 }

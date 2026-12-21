@@ -4757,6 +4757,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   playerCamera: {fileID: 1741346433}
+  markerSize: 0.05
+  markerColor: {r: 1, g: 1, b: 1, a: 1}
+  labelFontAsset: {fileID: 11400000, guid: 98e8c0f7dad8fa2449bee8042863934a, type: 2}
 --- !u!64 &887208018
 MeshCollider:
   m_ObjectHideFlags: 0

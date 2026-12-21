@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PCInteraction : MonoBehaviour
+public class PCInteraction : MonoBehaviour, IInteractable
 {
     [Header("UI設定")]
     [SerializeField] private GameObject pcScreenUI;
@@ -13,6 +13,9 @@ public class PCInteraction : MonoBehaviour
 
     private bool isUsingPC = false;
     private MonoBehaviour[] playerScripts;
+
+    public string ActionLabel => "PCを開く";
+    public void Interact() => TogglePC();
 
     void Awake()
     {

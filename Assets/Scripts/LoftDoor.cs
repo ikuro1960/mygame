@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class LoftDoor : MonoBehaviour
+public class LoftDoor : MonoBehaviour, IInteractable
 {
     [Header("共通")]
     [SerializeField] private float interactDistance = 6f;
@@ -26,6 +26,13 @@ public class LoftDoor : MonoBehaviour
     private static readonly System.Collections.Generic.List<LoftDoor> all = new();
     void OnEnable() => all.Add(this);
     void OnDisable() => all.Remove(this);
+
+    public string ActionLabel => isOpen ? "閉じる" : "開ける";
+    public void Interact()
+    {
+        isOpen = !isOpen;
+        Debug.Log($"[LoftDoor] toggle {name} → {(isOpen ? "open" : "close")}");
+    }
 
     void Awake()
     {
@@ -57,8 +64,8 @@ public class LoftDoor : MonoBehaviour
             }
         }
 
-        // 会話UI表示中などカーソルが出ている間は操作しない
-        if (Cursor.lockState != CursorLockMode.Locked) return;
+        // 会話UI表示中などカーソルが出ている間は操作しない。読み物表示中も同様
+        if (Cursor.lockState != CursorLockMode.Locked || ReadableItem.AnyOpen) return;
 
         if (cam == null)
         {
@@ -72,9 +79,8 @@ public class LoftDoor : MonoBehaviour
         }
         if (cam == null) return;
 
-        bool pressed =
-            (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) ||
-            (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame);
+        // EキーはPlayerInteraction（IInteractable.Interact）側で処理するためクリックのみ
+        bool pressed = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
         if (!pressed) return;
 
         // レイキャストでドアを直接狙う
@@ -115,10 +121,6 @@ public class LoftDoor : MonoBehaviour
             }
         }
 
-        if (best == this)
-        {
-            isOpen = !isOpen;
-            Debug.Log($"[LoftDoor] toggle {name} → {(isOpen ? "open" : "close")}");
-        }
+        if (best == this) Interact();
     }
 }

@@ -13820,6 +13820,7 @@ GameObject:
   - component: {fileID: 645328599}
   - component: {fileID: 645328598}
   - component: {fileID: 645328597}
+  - component: {fileID: 1337133701}
   m_Layer: 0
   m_Name: Magazine
   m_TagString: Untagged
@@ -18079,6 +18080,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   playerCamera: {fileID: 1741346433}
+  markerSize: 0.05
+  markerColor: {r: 1, g: 1, b: 1, a: 1}
+  labelFontAsset: {fileID: 11400000, guid: 98e8c0f7dad8fa2449bee8042863934a, type: 2}
 --- !u!1 &894241237
 GameObject:
   m_ObjectHideFlags: 0
@@ -45040,3 +45044,16 @@ SceneRoots:
   - {fileID: 2047793393}
   - {fileID: 913457721}
   - {fileID: 245363562}
+--- !u!114 &1337133701
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 645328595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e8b4d6f0a3c5e7192b4d6f8a0c3e5b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReadableItem
+  fontAsset: {fileID: 11400000, guid: 98e8c0f7dad8fa2449bee8042863934a, type: 2}

@@ -8,6 +8,7 @@ public class PlayerInteraction : MonoBehaviour
 {
     [Header("設定")]
     [SerializeField] private float interactDistance = 2.5f; // 調べられる距離（メートル）
+    [SerializeField] private float aimRadius = 0.08f;        // 照準判定の太さ（薄いものも狙いやすく）
     [SerializeField] private LayerMask interactLayer = ~0;   // 対象レイヤー（デフォルトは全て）
     [SerializeField] private Camera playerCamera;            // プレイヤーのカメラ
 
@@ -39,23 +40,41 @@ public class PlayerInteraction : MonoBehaviour
     {
         // 画面中央から前方にレイ（視線）を飛ばす
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
-        RaycastHit hit;
         Transform aimedTarget = null;
         string labelText = null;
 
+        // まず中央の細いレイで判定（遮蔽関係を正しく保つ）
+        currentInteractable = null;
+        RaycastHit hit;
         if (Physics.Raycast(ray, out hit, interactDistance, interactLayer))
         {
-            // 見ているオブジェクト（または親オブジェクト）からアクション可能なものを探す
             currentInteractable = hit.collider.GetComponentInParent<IInteractable>();
-            if (currentInteractable != null)
+        }
+        // レイが対象を捉えられなかった時だけ、太めの球で「狙いのズレ」を救済する
+        // （雑誌のような小さい物・机の上の薄い物向け。手前の障害物から6cm以上奥は拾わない）
+        if (currentInteractable == null)
+        {
+            var hits = Physics.SphereCastAll(ray, aimRadius, interactDistance, interactLayer);
+            if (hits.Length > 0)
             {
-                aimedTarget = ((Component)currentInteractable).transform;
-                labelText = currentInteractable.ActionLabel;
+                System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+                float blockDist = hits[0].distance;
+                foreach (var h in hits)
+                {
+                    if (h.distance - blockDist > 0.06f) break;
+                    var it = h.collider.GetComponentInParent<IInteractable>();
+                    if (it != null)
+                    {
+                        currentInteractable = it;
+                        break;
+                    }
+                }
             }
         }
-        else
+        if (currentInteractable != null)
         {
-            currentInteractable = null;
+            aimedTarget = ((Component)currentInteractable).transform;
+            labelText = currentInteractable.ActionLabel;
         }
 
         UpdateMarker(aimedTarget, labelText);

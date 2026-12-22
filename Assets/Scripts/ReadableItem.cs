@@ -13,16 +13,16 @@ public class ReadableItem : MonoBehaviour, IInteractable
     [Header("記事内容")]
     [SerializeField] private string masthead = "週刊真相";
     [SerializeField] private string issueInfo = "20XX年8月3日号　通巻第482号";
-    [SerializeField] private string headline = "深夜の圃場に円形痕　目撃される青白い光";
-    [SerializeField] private string subhead = "萱野地区で今夏４例目　残される「空白の記録」";
+    [SerializeField] private string headline = "深夜の田んぼに円形のあと　目撃される青白い光";
+    [SerializeField] private string subhead = "萱野地区でこの夏４件目　残された「空白の記録」";
     [SerializeField, TextArea(10, 30)] private string column1 =
-        "――県北部の農村、萱野（かやの）地区で七月以降、水田に不自然な円形のへこみが相次いで見つかっている。最大で直径十一メートル。稲は折れず、均等に寝かしつけられたように倒れ、中心の土だけがかすかに焼けた跡を残す。\n" +
-        "　地元消防と県警は「獣害ないし悪質ないたずら」との見方を示すが、周辺に足跡や車輪痕は確認されていない。初めて通報した農家の男性（７１）は「夜中の二時すぎ、犬が一斉に吠えてな。窓の外が青白く光っていた。翌朝、あの跡があった」と語る。\n" +
-        "　記録を遡ると、昭和三十年代の地方紙にも同地区で「盆の麦畑に神の円」とする短報が残る。当時の役場文書には「観測機器なし、原因不明、被害届なし」の一文のみ。以来、公式な記録は空白のままだ。";
+        "――萱野（かやの）地区の田んぼで、七月以降、まんまるいへこみが四つも見つかった。大きいものは十一メートル。いねは折れず、まん中の土だけが少し焼けていた。\n" +
+        "　けいさつはけものかイタズラとみているが、足あとも車のあともない。見つけた人は言う。「夜中の二時すぎ、外が青白く光った。次の朝、あのあとがあった」と。\n" +
+        "　三十年以上前の地方紙にも、同じ場所に「神の円」という小さな記事が残る。夜に山から下りてくる「山帰り」の言い伝えもある。";
     [SerializeField, TextArea(6, 30)] private string column2 =
-        "　気象の専門家は「下降気流や渦で原理的には説明できる。だが同一地点への集中は異例」と慎重な見方を示す。地区の古老の間には、夜に山から人里へ下りてくる「山帰り」の言い伝えが今も残る。\n" +
-        "　取材中の深夜、記者も圃場脇で待機した。午前三時、虫の音が一瞬にして止み、足元から低い振動が這い上がるのを感じた。空には星がひとつ、東へゆっくり流れていた。少なくとも、記者にはそう見えた。";
-    [SerializeField] private string photoCaption = "▲ 八月二日未明、萱野地区の水田に出現した痕跡（住民提供）";
+        "　専門家は「風のせいとも言えるが、同じ場所にばかり出るのはおかしい」と話す。\n" +
+        "　そして――この記事を書き上げた次の朝、記者の家の庭にも、まったく同じまるいあとが出ていた。";
+    [SerializeField] private string photoCaption = "▲ 八月二日の夜明け前、萱野地区の田んぼに出たあと（住民提供）";
     [SerializeField] private string footer = "取材・文＝本誌記者";
 
     public string ActionLabel => isOpen ? "閉じる" : "読む";
@@ -102,46 +102,47 @@ public class ReadableItem : MonoBehaviour, IInteractable
         var paper = canvasObj.transform;
 
         // 影（紙の右下にずらして置く）
-        AddImg(paper, new Color(0f, 0f, 0f, 0.35f), new Vector2(9f, -11f), new Vector2(782f, 542f));
+        AddImg(paper, new Color(0f, 0f, 0f, 0.35f), new Vector2(13f, -15f), new Vector2(1104f, 764f));
         // 白地の紙
-        AddImg(paper, PaperColor, Vector2.zero, new Vector2(780f, 540f));
+        AddImg(paper, PaperColor, Vector2.zero, new Vector2(1100f, 760f));
 
         // マストヘッド（紙名）＋発行情報
-        AddText(paper, masthead, 30f, InkColor, new Vector2(-158f, 236f), new Vector2(400f, 46f),
+        AddText(paper, masthead, 42f, InkColor, new Vector2(-190f, 330f), new Vector2(560f, 60f),
             TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
-        AddText(paper, issueInfo, 12f, GrayInk, new Vector2(180f, 242f), new Vector2(370f, 24f),
+        AddText(paper, issueInfo, 16f, GrayInk, new Vector2(250f, 334f), new Vector2(520f, 30f),
             TextAlignmentOptions.MidlineRight);
 
         // 新聞風の二段罫線
-        AddImg(paper, InkColor, new Vector2(0f, 208f), new Vector2(720f, 3f));
-        AddImg(paper, new Color(0.1f, 0.1f, 0.1f, 0.8f), new Vector2(0f, 203f), new Vector2(720f, 1f));
+        AddImg(paper, InkColor, new Vector2(0f, 292f), new Vector2(1010f, 4f));
+        AddImg(paper, new Color(0.1f, 0.1f, 0.1f, 0.8f), new Vector2(0f, 285f), new Vector2(1010f, 2f));
 
         // 見出し・副見出し
-        AddText(paper, headline, 26f, InkColor, new Vector2(-20f, 164f), new Vector2(700f, 40f),
+        AddText(paper, headline, 36f, InkColor, new Vector2(-25f, 227f), new Vector2(990f, 56f),
             TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
-        AddText(paper, subhead, 12f, GrayInk, new Vector2(-40f, 129f), new Vector2(600f, 22f),
+        AddText(paper, subhead, 16f, GrayInk, new Vector2(-55f, 178f), new Vector2(850f, 30f),
             TextAlignmentOptions.MidlineLeft);
 
         // 本文1段目（左・縦長）
-        AddText(paper, column1, 13f, new Color(0.17f, 0.17f, 0.17f),
-            new Vector2(-195f, -45f), new Vector2(340f, 365f), TextAlignmentOptions.TopLeft, FontStyles.Normal, 14f);
+        AddText(paper, column1, 19f, new Color(0.17f, 0.17f, 0.17f),
+            new Vector2(-258f, -95f), new Vector2(500f, 470f), TextAlignmentOptions.TopLeft, FontStyles.Normal, 14f);
 
-        // 写真枠＋円形痕のイメージ＋キャプション（右）
-        AddImg(paper, new Color(0.17f, 0.17f, 0.17f), new Vector2(195f, 35f), new Vector2(340f, 180f));
-        var ring = AddImg(paper, new Color(1f, 1f, 1f, 0.25f), new Vector2(195f, 40f), new Vector2(120f, 120f));
-        ring.sprite = Sprite.Create(MakeRingTexture(), new Rect(0, 0, 96, 96), new Vector2(0.5f, 0.5f), 96);
-        AddText(paper, photoCaption, 10f, GrayInk, new Vector2(195f, -62f), new Vector2(340f, 28f),
+        // 写真枠＋円形痕の写真＋キャプション（右）
+        AddImg(paper, new Color(0.17f, 0.17f, 0.17f), new Vector2(258f, 45f), new Vector2(500f, 210f));
+        var photo = AddImg(paper, Color.white, new Vector2(258f, 45f), new Vector2(480f, 190f));
+        var ptex = MakePhotoTexture();
+        photo.sprite = Sprite.Create(ptex, new Rect(0, 0, ptex.width, ptex.height), new Vector2(0.5f, 0.5f), 100f);
+        AddText(paper, photoCaption, 13f, GrayInk, new Vector2(258f, -76f), new Vector2(500f, 22f),
             TextAlignmentOptions.TopLeft);
 
         // 本文2段目（右・写真の下）
-        AddText(paper, column2, 13f, new Color(0.17f, 0.17f, 0.17f),
-            new Vector2(195f, -150f), new Vector2(340f, 150f), TextAlignmentOptions.TopLeft, FontStyles.Normal, 14f);
+        AddText(paper, column2, 19f, new Color(0.17f, 0.17f, 0.17f),
+            new Vector2(258f, -200f), new Vector2(500f, 220f), TextAlignmentOptions.TopLeft, FontStyles.Normal, 14f);
 
         // フッター＋操作ヒント
-        AddText(paper, footer, 10f, GrayInk, new Vector2(195f, -243f), new Vector2(340f, 18f),
+        AddText(paper, footer, 14f, GrayInk, new Vector2(258f, -345f), new Vector2(500f, 20f),
             TextAlignmentOptions.MidlineRight);
-        AddText(paper, "E / ESC で閉じる", 10f, new Color(0.3f, 0.3f, 0.3f, 0.55f),
-            new Vector2(-240f, -254f), new Vector2(200f, 16f), TextAlignmentOptions.MidlineLeft);
+        AddText(paper, "E / ESC で閉じる", 13f, new Color(0.3f, 0.3f, 0.3f, 0.55f),
+            new Vector2(-350f, -358f), new Vector2(280f, 16f), TextAlignmentOptions.MidlineLeft);
 
         canvasObj.SetActive(false);
     }
@@ -171,6 +172,11 @@ public class ReadableItem : MonoBehaviour, IInteractable
         rt.sizeDelta = size;
         var t = go.GetComponent<TextMeshProUGUI>();
         if (fontAsset != null) t.font = fontAsset;
+        // 共有マテリアルのUnderlay/Outline/Glowが文字背景に四角を描くため、インスタンス化して無効化
+        var mat = t.fontMaterial;
+        mat.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0f));
+        mat.SetColor("_OutlineColor", new Color(0f, 0f, 0f, 0f));
+        mat.SetColor("_GlowColor", new Color(0f, 0f, 0f, 0f));
         t.text = text;
         t.fontSize = fs;
         t.color = c;
@@ -182,22 +188,49 @@ public class ReadableItem : MonoBehaviour, IInteractable
         return t;
     }
 
-    // 写真枠内の円形痕イメージ用リング
-    Texture2D MakeRingTexture()
+    // 写真枠用：夜の水田を真上から撮った円形痕（踏み倒された明るい輪＋焦げた中心）
+    Texture2D MakePhotoTexture()
     {
-        const int s = 96;
-        var px = new Color32[s * s];
-        const float half = s / 2f;
-        for (int y = 0; y < s; y++)
-        for (int x = 0; x < s; x++)
+        const int w = 224, h = 140;
+        var px = new Color32[w * h];
+        const float cx = w / 2f, cy = h / 2f;
+        const float rIn = 40f, rOut = 55f;
+        for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
         {
-            float r = Mathf.Sqrt((x + 0.5f - half) * (x + 0.5f - half) + (y + 0.5f - half) * (y + 0.5f - half));
-            float a = Mathf.Clamp01(2f - Mathf.Abs(r - 34f)) * 0.9f;      // 外輪
-            a = Mathf.Max(a, Mathf.Clamp01(1.5f - Mathf.Abs(r - 20f)) * 0.5f); // 内輪
-            a = Mathf.Max(a, Mathf.Clamp01(1.5f - r) * 0.7f);              // 中心点
-            px[y * s + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+            float dx = x + 0.5f - cx, dy = y + 0.5f - cy;
+            float r = Mathf.Sqrt(dx * dx + dy * dy);
+            float n = Mathf.PerlinNoise(x * 0.09f, y * 0.09f);
+            float n2 = Mathf.PerlinNoise(x * 0.35f + 50f, y * 0.35f + 50f);
+
+            // 夜の水田（暗い緑がかった泥色・ノイズ入り）
+            Color c = new Color(0.09f + n * 0.05f, 0.12f + n * 0.06f, 0.07f + n * 0.03f);
+
+            if (r < rOut)
+            {
+                float t = r / rIn; // 内側の正規化半径
+                Color inner = new Color(0.30f + n * 0.10f, 0.28f + n * 0.08f, 0.16f);  // 踏み倒された稲
+                Color scorch = new Color(0.05f, 0.045f, 0.04f);                        // 焦げた中心
+                Color disc = Color.Lerp(scorch, inner, Mathf.SmoothStep(0f, 1f, t * 0.9f + n2 * 0.15f));
+                if (r < rIn)
+                {
+                    c = disc;
+                }
+                else
+                {
+                    // 輪の帯：均一な明るさだが外縁に向かって溶けていく
+                    float band = Mathf.InverseLerp(rOut, rIn, r);
+                    Color ringCol = new Color(0.62f + n * 0.10f, 0.57f + n * 0.10f, 0.38f + n * 0.06f);
+                    c = Color.Lerp(c, ringCol, Mathf.Clamp01(band * 1.6f));
+                }
+            }
+            // 外縁のヴィネットで写真らしい締まり
+            float vx = Mathf.Abs(x - cx) / cx, vy = Mathf.Abs(y - cy) / cy;
+            float vig = 1f - 0.35f * Mathf.Max(vx * vx, vy * vy);
+            px[y * w + x] = new Color32(
+                (byte)(c.r * vig * 255f), (byte)(c.g * vig * 255f), (byte)(c.b * vig * 255f), 255);
         }
-        var tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         tex.SetPixels32(px);
         tex.filterMode = FilterMode.Bilinear;
         tex.Apply();

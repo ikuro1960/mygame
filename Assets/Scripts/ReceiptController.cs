@@ -30,6 +30,7 @@ public class ReceiptController : MonoBehaviour
         if (isReceiptOpen && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             CloseReceipt();
+            PauseMenu.EscConsumedFrame = Time.frameCount; // 同じEscでポーズメニューを開かせない
         }
     }
 

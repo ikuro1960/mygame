@@ -12,6 +12,7 @@ public class PCInteraction : MonoBehaviour, IInteractable
     [SerializeField] private GameObject playerObject;
 
     private bool isUsingPC = false;
+    public bool IsUsingPC => isUsingPC;
     private MonoBehaviour[] playerScripts;
 
     public string ActionLabel => "PCを開く";
@@ -38,6 +39,7 @@ public class PCInteraction : MonoBehaviour, IInteractable
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 ClosePC();
+                PauseMenu.EscConsumedFrame = Time.frameCount; // 同じEscでポーズメニューを開かせない
             }
         }
     }
@@ -59,6 +61,7 @@ public class PCInteraction : MonoBehaviour, IInteractable
     {
         isUsingPC = true;
         if (pcScreenUI != null) pcScreenUI.SetActive(true);
+        if (TaskPanelUI.Instance != null) TaskPanelUI.Instance.SetSuppressed(true); // 時計と重なるので隠す
 
         SetPlayerControl(false);
         Cursor.lockState = CursorLockMode.None;
@@ -69,6 +72,7 @@ public class PCInteraction : MonoBehaviour, IInteractable
     {
         isUsingPC = false;
         if (pcScreenUI != null) pcScreenUI.SetActive(false);
+        if (TaskPanelUI.Instance != null) TaskPanelUI.Instance.SetSuppressed(false);
 
         SetPlayerControl(true);
         Cursor.lockState = CursorLockMode.Locked;

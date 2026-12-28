@@ -29,6 +29,8 @@ public class PlayerMovement : MonoBehaviour
     [Tooltip("マウス感度")]
     [SerializeField] private float mouseSensitivity = 0.15f;
 
+    [HideInInspector] public float sensitivityScale = 1f; // メニューの感度設定（倍率）
+
     [Tooltip("ゲームパッド視点感度")]
     [SerializeField] private float gamepadLookSensitivity = 120.0f;
 
@@ -137,8 +139,9 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        // レシートが開いている間は操作を停止
-        if (receiptController != null && receiptController.IsReceiptOpen)
+        // メニュー・レシートが開いている間は操作を停止
+        if (PauseMenu.IsOpen ||
+            (receiptController != null && receiptController.IsReceiptOpen))
         {
             HandleGrounded();
             ApplyGravity();
@@ -150,12 +153,6 @@ public class PlayerMovement : MonoBehaviour
         HandleMovement();
         HandleJump();
         ApplyGravity();
-
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            Cursor.lockState = (Cursor.lockState == CursorLockMode.Locked) ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = (Cursor.lockState != CursorLockMode.Locked);
-        }
     }
 
     private void HandleLook()
@@ -164,7 +161,7 @@ public class PlayerMovement : MonoBehaviour
 
         Vector2 lookDelta = lookAction.ReadValue<Vector2>();
 
-        float sens = mouseSensitivity;
+        float sens = mouseSensitivity * sensitivityScale;
         if (Gamepad.current != null && Gamepad.current.rightStick.ReadValue().sqrMagnitude > 0.01f)
         {
             sens = gamepadLookSensitivity * Time.deltaTime;

@@ -15,6 +15,8 @@ public class LoftDoor : MonoBehaviour, IInteractable
     [SerializeField] private Vector3 slideOffset = Vector3.zero; // ローカル方向へのスライド量（例: x=2.5）
     [SerializeField] private float slideSpeed = 1.2f;    // m/秒
 
+    public Vector3 markerOffset = Vector3.zero;          // アクションマーカーの表示位置オフセット（ワールド）
+
     private Quaternion initRot;
     private Vector3 initPos;
     private Vector3 hingeWorld;

@@ -44,6 +44,7 @@ public class ReadableItem : MonoBehaviour, IInteractable
         if (isOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             Close();
+            PauseMenu.EscConsumedFrame = Time.frameCount; // 同じEscでポーズメニューを開かせない
         }
     }
 

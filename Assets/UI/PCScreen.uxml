@@ -100,7 +100,7 @@
         <!-- メモ帳ウィンドウ -->
         <VisualElement name="MemoWindow">
             <VisualElement class="memo-titlebar">
-                <Label class="memo-title" text="取材メモ.txt"/>
+                <Label class="memo-title" text="仕事メモ.txt"/>
                 <Button name="MemoCloseButton" class="window-close" text="&#215;"/>
             </VisualElement>
             <ScrollView class="memo-scroll">

@@ -48,6 +48,11 @@ public class PCUIController : MonoBehaviour
     private Label detailDate;
     private Label detailBody;
 
+    private bool memoOpened;   // メモを開くまでメールは押せない
+    private bool mailReadOnce;
+    private Button iconMailBtn;
+    private Button dockMailBtn;
+
     private EventCallback<PointerUpEvent> onIconMail;
     private EventCallback<PointerUpEvent> onIconMemo;
     private EventCallback<PointerUpEvent> onMailClose;
@@ -90,8 +95,21 @@ public class PCUIController : MonoBehaviour
         ApplyFont(root);
         PrewarmFontAtlas();
 
-        onIconMail = evt => SetVisible(mailWindow, true);
-        onIconMemo = evt => SetVisible(memoWindow, true);
+        iconMailBtn = root.Q<Button>("IconMailButton");
+        dockMailBtn = root.Q<Button>("DockMailButton");
+
+        onIconMail = evt => { if (memoOpened) SetVisible(mailWindow, true); };
+        onIconMemo = evt =>
+        {
+            if (!memoOpened)
+            {
+                memoOpened = true;
+                SetMailEnabled(true);
+                if (TaskPanelUI.Instance != null)
+                    TaskPanelUI.Instance.SetTask("PCのメールを確認する");
+            }
+            SetVisible(memoWindow, true);
+        };
         onMailClose = evt =>
         {
             SetVisible(mailDetail, false);
@@ -129,6 +147,7 @@ public class PCUIController : MonoBehaviour
         WireButton(root, "DetailBackButton", onDetailBack);
         WireButton(root, "MemoCloseButton", onMemoClose);
 
+        SetMailEnabled(false); // メモ確認までメールはロック
         BuildMailList();
         UpdatePreview(0);
 
@@ -286,6 +305,12 @@ public class PCUIController : MonoBehaviour
         el.pickingMode = visible ? PickingMode.Position : PickingMode.Ignore;
     }
 
+    private void SetMailEnabled(bool enabled)
+    {
+        foreach (var b in new[] { iconMailBtn, dockMailBtn })
+            if (b != null) b.style.opacity = enabled ? 1f : 0.35f;
+    }
+
     private void WireButton(VisualElement root, string name, EventCallback<PointerUpEvent> cb)
     {
         var btn = root.Q<Button>(name);
@@ -312,7 +337,7 @@ public class PCUIController : MonoBehaviour
             if (s == null) return;
             foreach (var c in s) chars.Add(c);
         }
-        Collect("受信トレイ検索件名差出人受信日時メモ帳取材．ｔｘ×←→≡✉✎＠@");
+        Collect("受信トレイ検索件名差出人受信日時メモ帳取材仕事．ｔｘ×←→≡✉✎＠@");
         Collect("0123456789:月日曜火水木金土");
         foreach (var m in mails)
         {
@@ -392,6 +417,12 @@ public class PCUIController : MonoBehaviour
         detailDate.text = string.IsNullOrEmpty(mail.date) ? "" : $"受信日時: {mail.date}";
         detailBody.text = mail.body;
         ShowDetail();
+        if (!mailReadOnce)
+        {
+            mailReadOnce = true;
+            if (TaskPanelUI.Instance != null)
+                TaskPanelUI.Instance.SetTask("除霊師の事務所へ行く", "知人からの紹介状を持っていく");
+        }
         var scroll = mailDetail.Q<ScrollView>("DetailScroll");
         if (scroll != null) scroll.scrollOffset = Vector2.zero;
     }

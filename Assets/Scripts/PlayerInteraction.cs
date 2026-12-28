@@ -80,7 +80,7 @@ public class PlayerInteraction : MonoBehaviour
         UpdateMarker(aimedTarget, labelText);
 
         // Eキーが押された時の処理
-        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        if (!PauseMenu.IsOpen && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             currentInteractable?.Interact();
         }
@@ -166,10 +166,13 @@ public class PlayerInteraction : MonoBehaviour
         {
             b = new Bounds(target.position, Vector3.zero);
         }
-        Vector3 toCam = playerCamera.transform.position - b.center;
+        Vector3 anchor = b.center;
+        var door = target.GetComponent<LoftDoor>();
+        if (door != null) anchor += door.markerOffset;
+        Vector3 toCam = playerCamera.transform.position - anchor;
         Vector3 dir = toCam.normalized;
         float ext = b.extents.x * Mathf.Abs(dir.x) + b.extents.y * Mathf.Abs(dir.y) + b.extents.z * Mathf.Abs(dir.z);
-        marker.position = b.center + dir * (ext + 0.04f);
+        marker.position = anchor + dir * (ext + 0.04f);
         marker.rotation = Quaternion.LookRotation(marker.position - playerCamera.transform.position);
         marker.localScale = Vector3.one * markerSize * toCam.magnitude;
     }

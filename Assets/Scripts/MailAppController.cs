@@ -14,6 +14,7 @@ public class MailAppController : MonoBehaviour
         public string email;
         [TextArea(3, 12)]
         public string body;
+        public string[] replyOptions;
     }
 
     [Header("メールデータ（メール一覧の上から順に対応）")]

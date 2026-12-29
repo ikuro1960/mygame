@@ -93,6 +93,11 @@
             <VisualElement class="detail-divider"/>
             <ScrollView name="DetailScroll" class="detail-scroll">
                 <Label name="DetailBody" class="detail-body"/>
+                <VisualElement name="ReplySection" class="reply-section">
+                    <VisualElement class="reply-divider"/>
+                    <Label class="reply-label" text="返信"/>
+                    <VisualElement name="ReplyList"/>
+                </VisualElement>
             </ScrollView>
             <Button name="DetailBackButton" class="detail-back" text="&#8592;"/>
         </VisualElement>

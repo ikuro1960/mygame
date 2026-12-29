@@ -85,6 +85,7 @@
 .icon-label {
     margin-top: 7px;
     font-size: 15px;
+    -unity-font-style: bold;
     color: rgb(255, 255, 255);
     -unity-text-align: middle-center;
     -unity-text-outline-width: 1px;
@@ -375,6 +376,7 @@
     flex-shrink: 0;
     margin-left: 8px;
     font-size: 12px;
+    -unity-font-style: bold;
     color: rgb(140, 142, 148);
     -unity-text-align: middle-right;
     white-space: nowrap;
@@ -383,6 +385,7 @@
 .mi-subject {
     margin-top: 3px;
     font-size: 14px;
+    -unity-font-style: bold;
     color: rgb(90, 92, 98);
     white-space: nowrap;
     overflow: hidden;
@@ -454,6 +457,7 @@
 .preview-subject {
     margin-top: 2px;
     font-size: 15px;
+    -unity-font-style: bold;
     color: rgb(110, 112, 118);
     white-space: normal;
     -unity-text-align: middle-left;
@@ -473,6 +477,7 @@
 .preview-body {
     width: 100%;
     font-size: 15px;
+    -unity-font-style: bold;
     color: rgb(70, 72, 78);
     padding: 16px;
     white-space: normal;
@@ -551,6 +556,7 @@
     top: 8%;
     height: 55%;
     font-size: 19px;
+    -unity-font-style: bold;
     color: rgb(51, 51, 56);
     white-space: normal;
     -unity-text-align: middle-left;
@@ -563,6 +569,7 @@
     bottom: 6%;
     height: 34%;
     font-size: 17px;
+    -unity-font-style: bold;
     color: rgb(130, 132, 138);
     -unity-text-align: middle-left;
 }
@@ -587,6 +594,7 @@
 .detail-body {
     width: 100%;
     font-size: 20px;
+    -unity-font-style: bold;
     color: rgb(45, 45, 50);
     white-space: normal;
     padding-left: 16px;
@@ -620,6 +628,7 @@
 .memo-title {
     flex-grow: 1;
     font-size: 18px;
+    -unity-font-style: bold;
     color: white;
     padding-left: 10px;
     -unity-text-align: middle-left;
@@ -646,8 +655,82 @@
 .memo-text {
     width: 100%;
     font-size: 22px;
+    -unity-font-style: bold;
     color: black;
     white-space: normal;
     padding: 14px;
     -unity-text-align: upper-left;
+}
+
+/* ===== メール返信選択肢 ===== */
+.reply-section {
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    visibility: hidden;
+}
+
+.reply-divider {
+    height: 1px;
+    background-color: rgba(0, 0, 0, 0.09);
+    margin-bottom: 14px;
+}
+
+.reply-label {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(120, 120, 126);
+    margin-bottom: 8px;
+}
+
+.reply-btn {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background-color: rgb(238, 239, 244);
+    border-radius: 10px;
+    border-width: 0;
+    padding-top: 13px;
+    padding-bottom: 13px;
+    padding-left: 16px;
+    padding-right: 16px;
+    margin-bottom: 8px;
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(40, 40, 46);
+    -unity-text-align: middle-left;
+}
+
+.reply-btn:hover {
+    background-color: rgb(46, 105, 210);
+    color: rgb(255, 255, 255);
+}
+
+.reply-btn:hover .reply-arrow {
+    color: rgb(255, 255, 255);
+}
+
+.reply-btn.reply-chosen {
+    background-color: rgb(46, 105, 210);
+    color: rgb(255, 255, 255);
+}
+
+.reply-btn.reply-chosen .reply-arrow {
+    color: rgb(255, 255, 255);
+}
+
+.reply-btn.reply-other {
+    opacity: 0.45;
+}
+
+.reply-text {
+    flex-grow: 1;
+}
+
+.reply-arrow {
+    font-size: 19px;
+    color: rgb(150, 150, 158);
 }

@@ -48,12 +48,28 @@ public class TaskPanelUI : MonoBehaviour
     readonly List<Row> rows = new List<Row>();
     Coroutine fadeRoutine;
     Coroutine autoHideRoutine;
-    bool suppressed; // PC画面などの使用中は非表示にする
+    bool suppressed; // PC画面などの使用中はコンパクト表示にする
     AudioSource seSource;
+    RectTransform panelRt;
+    LayoutElement headingLe;
+    LayoutElement titleLe;
+    LayoutElement dividerLe;
+    const float HeadingRowH = 32f;
+    const float TitleRowH = 52f;
+    const float DividerW = 260f;
+    const float CompactScale = 0.55f; // 抑制時のフォント縮小率
 
     void Awake()
     {
         Instance = this;
+        // 共有マテリアル側の装飾を一度だけ消す（個別インスタンス化はアトラス更新で破損するため）
+        if (checkFont != null)
+        {
+            var fm = checkFont.material;
+            fm.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0f));
+            fm.SetColor("_OutlineColor", new Color(0f, 0f, 0f, 0f));
+            fm.SetColor("_GlowColor", new Color(0f, 0f, 0f, 0f));
+        }
         if (checkListRoot == null) BuildUI();
         if (canvasGroup == null) canvasGroup = GetComponent<CanvasGroup>();
         seSource = gameObject.AddComponent<AudioSource>();
@@ -100,25 +116,28 @@ public class TaskPanelUI : MonoBehaviour
         layout.childForceExpandWidth = false;
         layout.childForceExpandHeight = false;
         panel.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        panelRt = rt;
 
         // 見出し「タスク」
         headingText = MakeText(panel.transform, "Heading", "タスク", headingFontSize,
             new Color(0.75f, 0.75f, 0.72f));
-        headingText.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+        headingLe = headingText.gameObject.AddComponent<LayoutElement>();
+        headingLe.preferredHeight = HeadingRowH;
 
         // 細い区切り線
         var line = new GameObject("Divider", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
         line.transform.SetParent(panel.transform, false);
-        var lineLe = line.GetComponent<LayoutElement>();
-        lineLe.preferredWidth = 260f;
-        lineLe.preferredHeight = 2f;
+        dividerLe = line.GetComponent<LayoutElement>();
+        dividerLe.preferredWidth = DividerW;
+        dividerLe.preferredHeight = 2f;
         var lineImg = line.GetComponent<Image>();
         lineImg.color = new Color(0.72f, 0.70f, 0.62f, 0.45f);
         lineImg.raycastTarget = false;
 
         // タイトル
         titleText = MakeText(panel.transform, "Title", "", titleFontSize, normalColor);
-        titleText.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
+        titleLe = titleText.gameObject.AddComponent<LayoutElement>();
+        titleLe.preferredHeight = TitleRowH;
 
         // チェック（サブ項目）リスト
         var list = new GameObject("CheckList", typeof(RectTransform), typeof(VerticalLayoutGroup),
@@ -135,6 +154,7 @@ public class TaskPanelUI : MonoBehaviour
 
         canvasGroup = panel.GetComponent<CanvasGroup>();
         checkListRoot = (RectTransform)list.transform;
+        Prewarm("タスク"); // 見出しの文字も事前登録
     }
 
     TextMeshProUGUI MakeText(Transform parent, string name, string text, float size, Color color)
@@ -148,23 +168,31 @@ public class TaskPanelUI : MonoBehaviour
         tmp.alignment = TextAlignmentOptions.MidlineRight;
         tmp.raycastTarget = false;
         if (checkFont != null) tmp.font = checkFont;
-        var mat = tmp.fontMaterial;
-        mat.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0f));
-        mat.SetColor("_OutlineColor", new Color(0f, 0f, 0f, 0f));
-        mat.SetColor("_GlowColor", new Color(0f, 0f, 0f, 0f));
         return tmp;
     }
 
     // ---------- API ----------
 
+    // 動的アトラス対策: 表示する文字を先にフォントアセットへ登録（文字化け防止）
+    void Prewarm(string s)
+    {
+        if (checkFont == null || string.IsNullOrEmpty(s)) return;
+        var arr = new uint[s.Length];
+        for (int i = 0; i < s.Length; i++) arr[i] = s[i];
+        checkFont.TryAddCharacters(arr);
+    }
+
     public void SetHeading(string heading)
     {
+        Prewarm(heading);
         if (headingText != null) headingText.text = heading;
     }
 
     public void SetTask(string title, params string[] checks)
     {
         if (seSource != null && taskSe != null) seSource.PlayOneShot(taskSe);
+        Prewarm(title);
+        if (checks != null) foreach (var c in checks) Prewarm(c);
         if (titleText != null) titleText.text = title;
         ClearChecks();
         if (checks != null)
@@ -174,21 +202,19 @@ public class TaskPanelUI : MonoBehaviour
 
     public void AddCheck(string label)
     {
+        Prewarm(label);
+        float f = suppressed ? CompactScale : 1f;
         var labelObj = new GameObject("Check", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement));
         labelObj.transform.SetParent(checkListRoot, false);
-        labelObj.GetComponent<LayoutElement>().preferredHeight = rowHeight;
+        labelObj.GetComponent<LayoutElement>().preferredHeight = rowHeight * f;
 
         var labelText = labelObj.GetComponent<TextMeshProUGUI>();
         labelText.text = label;
-        labelText.fontSize = checkFontSize;
+        labelText.fontSize = checkFontSize * f;
         labelText.alignment = TextAlignmentOptions.MidlineRight;
         labelText.color = subColor;
         labelText.raycastTarget = false;
         if (checkFont != null) labelText.font = checkFont;
-        var lmat = labelText.fontMaterial;
-        lmat.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0f));
-        lmat.SetColor("_OutlineColor", new Color(0f, 0f, 0f, 0f));
-        lmat.SetColor("_GlowColor", new Color(0f, 0f, 0f, 0f));
 
         rows.Add(new Row { label = label, done = false, text = labelText });
     }
@@ -230,7 +256,7 @@ public class TaskPanelUI : MonoBehaviour
     public void Show()
     {
         gameObject.SetActive(true);
-        StartFade(suppressed ? 0f : 1f);
+        StartFade(1f);
         if (autoHideRoutine != null) StopCoroutine(autoHideRoutine);
         if (autoHideSeconds > 0f) autoHideRoutine = StartCoroutine(AutoHide());
     }
@@ -240,19 +266,27 @@ public class TaskPanelUI : MonoBehaviour
         StartFade(0f);
     }
 
-    // PC画面などの他UIを開いている間は非表示にする
+    // PC画面などの他UIを開いている間はコンパクト表示（フォントサイズで縮小。
+    // TransformスケールだとSDFのシャープネスがずれてグリフ矩形が透けて見えるため）
     public void SetSuppressed(bool s)
     {
         suppressed = s;
-        if (s)
+        if (panelRt == null) return;
+        float f = s ? CompactScale : 1f;
+        if (headingText != null) headingText.fontSize = headingFontSize * f;
+        if (titleText != null) titleText.fontSize = titleFontSize * f;
+        if (headingLe != null) headingLe.preferredHeight = HeadingRowH * f;
+        if (titleLe != null) titleLe.preferredHeight = TitleRowH * f;
+        if (dividerLe != null) { dividerLe.preferredWidth = DividerW * f; dividerLe.preferredHeight = Mathf.Max(1f, 2f * f); }
+        foreach (var r in rows)
         {
-            if (fadeRoutine != null) StopCoroutine(fadeRoutine);
-            if (canvasGroup != null) { canvasGroup.alpha = 0f; canvasGroup.blocksRaycasts = false; }
+            if (r.text == null) continue;
+            r.text.fontSize = checkFontSize * f;
+            var le = r.text.GetComponent<LayoutElement>();
+            if (le != null) le.preferredHeight = rowHeight * f;
         }
-        else
-        {
-            Show();
-        }
+        panelRt.localScale = Vector3.one;
+        panelRt.anchoredPosition = s ? new Vector2(-30f, -270f) : new Vector2(-48f, -40f); // デスク時計(top10%)の下
     }
 
     IEnumerator AutoHide()

@@ -15,6 +15,8 @@ public class PCUIController : MonoBehaviour
         public string email;
         [TextArea(3, 12)]
         public string body;
+        [Tooltip("返信の選択肢。空なら返信UIを出さない")]
+        public string[] replyOptions;
     }
 
     [Header("メールデータ（メール一覧の上から順に対応）")]
@@ -26,6 +28,10 @@ public class PCUIController : MonoBehaviour
 
     [Header("メモ帳の本文")]
     [SerializeField, TextArea(5, 20)] private string memoText;
+
+    [Header("返信後の着信通知")]
+    [SerializeField] private AudioClip mailNotifySe;
+    [SerializeField] private float notifyDelaySeconds = 30f;
 
     [Header("壁紙グラデーション")]
     [SerializeField] private Color wallColorTop = new Color(0.14f, 0.20f, 0.38f);
@@ -47,9 +53,15 @@ public class PCUIController : MonoBehaviour
     private Label detailSender;
     private Label detailDate;
     private Label detailBody;
+    private VisualElement replySection;
+    private VisualElement replyList;
+    private readonly Dictionary<int, int> repliedChoice = new Dictionary<int, int>();
 
     private bool memoOpened;   // メモを開くまでメールは押せない
     private bool mailReadOnce;
+    private bool mailCommentShown; // メール初回オープン時の独り言表示済み
+    private AudioSource notifySource;
+    private bool notifyScheduled;
     private Button iconMailBtn;
     private Button dockMailBtn;
 
@@ -91,6 +103,8 @@ public class PCUIController : MonoBehaviour
         detailSender = root.Q<Label>("DetailSender");
         detailDate = root.Q<Label>("DetailDate");
         detailBody = root.Q<Label>("DetailBody");
+        replySection = root.Q<VisualElement>("ReplySection");
+        replyList = root.Q<VisualElement>("ReplyList");
 
         ApplyFont(root);
         PrewarmFontAtlas();
@@ -98,7 +112,16 @@ public class PCUIController : MonoBehaviour
         iconMailBtn = root.Q<Button>("IconMailButton");
         dockMailBtn = root.Q<Button>("DockMailButton");
 
-        onIconMail = evt => { if (memoOpened) SetVisible(mailWindow, true); };
+        onIconMail = evt =>
+        {
+            if (!memoOpened) return;
+            SetVisible(mailWindow, true);
+            if (!mailCommentShown)
+            {
+                mailCommentShown = true;
+                MonologueUI.Show("久しぶりだな、旧同僚の樋口からメールが来てる", null, 0.97f, true);
+            }
+        };
         onIconMemo = evt =>
         {
             if (!memoOpened)
@@ -112,10 +135,11 @@ public class PCUIController : MonoBehaviour
         };
         onMailClose = evt =>
         {
+            if (MonologueUI.IsShowing) return;
             SetVisible(mailDetail, false);
             SetVisible(mailWindow, false);
         };
-        onDetailBack = evt => HideDetail();
+        onDetailBack = evt => { if (!MonologueUI.IsShowing) HideDetail(); };
         onMemoClose = evt => SetVisible(memoWindow, false);
 
         // 初期状態は全ウィンドウ非表示（レイアウトは確定済みにしておく）
@@ -339,10 +363,13 @@ public class PCUIController : MonoBehaviour
         }
         Collect("受信トレイ検索件名差出人受信日時メモ帳取材仕事．ｔｘ×←→≡✉✎＠@");
         Collect("0123456789:月日曜火水木金土");
+        Collect("返信›");
         foreach (var m in mails)
         {
             Collect(m.sender); Collect(m.subject); Collect(m.date);
             Collect(m.email); Collect(m.body);
+            if (m.replyOptions != null)
+                foreach (var r in m.replyOptions) Collect(r);
         }
         Collect(memoText);
         var arr = new uint[chars.Count];
@@ -410,21 +437,108 @@ public class PCUIController : MonoBehaviour
     public void OpenMail(int index)
     {
         if (index < 0 || index >= mails.Count) return;
+        if (MonologueUI.IsShowing) return; // 独り言表示中は操作不可
         var mail = mails[index];
         detailSubject.text = string.IsNullOrEmpty(mail.subject) ? "(件名なし)" : mail.subject;
         detailSender.text = "差出人: " + mail.sender
             + (string.IsNullOrEmpty(mail.email) ? "" : $" <{mail.email}>");
         detailDate.text = string.IsNullOrEmpty(mail.date) ? "" : $"受信日時: {mail.date}";
         detailBody.text = mail.body;
+        bool hasReplies = mail.replyOptions != null && mail.replyOptions.Length > 0;
+        SetVisible(replySection, false); // 返信欄は独り言を読んでから出す
         ShowDetail();
-        if (!mailReadOnce)
+        if (!mailReadOnce && hasReplies)
         {
             mailReadOnce = true;
             if (TaskPanelUI.Instance != null)
-                TaskPanelUI.Instance.SetTask("除霊師の事務所へ行く", "知人からの紹介状を持っていく");
+                TaskPanelUI.Instance.SetTask("樋口に返信する", "変なバイトを引き受けるかどうか");
+            MonologueUI.Show("……いわゆる除霊の現場、か。まあ、返信だけはしておこう",
+                () => BuildReplies(index), 0.97f, true);
+        }
+        else
+        {
+            BuildReplies(index);
         }
         var scroll = mailDetail.Q<ScrollView>("DetailScroll");
         if (scroll != null) scroll.scrollOffset = Vector2.zero;
+    }
+
+    // 返信選択肢の構築（replyOptions が無いメールではセクションごと非表示）
+    private void BuildReplies(int mailIndex)
+    {
+        if (replySection == null || replyList == null) return;
+        replyList.Clear();
+        var mail = mails[mailIndex];
+        bool hasReplies = mail.replyOptions != null && mail.replyOptions.Length > 0;
+        SetVisible(replySection, hasReplies);
+        if (!hasReplies) return;
+
+        int chosen = repliedChoice.TryGetValue(mailIndex, out int c) ? c : -1;
+        if (chosen >= 0) { SetVisible(replySection, false); return; } // 送信済みなら非表示
+        var def = MakeFontDef();
+        for (int i = 0; i < mail.replyOptions.Length; i++)
+        {
+            int ri = i;
+            var btn = new Button();
+            btn.AddToClassList("reply-btn");
+            var lbl = new Label(mail.replyOptions[i]);
+            lbl.AddToClassList("reply-text");
+            lbl.pickingMode = PickingMode.Ignore;
+            var arrow = new Label("›");
+            arrow.AddToClassList("reply-arrow");
+            arrow.pickingMode = PickingMode.Ignore;
+            btn.Add(lbl);
+            btn.Add(arrow);
+            if (def.HasValue)
+            {
+                lbl.style.unityFontDefinition = def.Value;
+                arrow.style.unityFontDefinition = def.Value;
+            }
+            btn.RegisterCallback<PointerUpEvent>(_ => ChooseReply(mailIndex, ri));
+            replyList.Add(btn);
+        }
+    }
+
+    private void ChooseReply(int mailIndex, int replyIndex)
+    {
+        repliedChoice[mailIndex] = replyIndex;
+        SetVisible(replySection, false); // 送信したら選択肢は消す
+        if (TaskPanelUI.Instance != null)
+            TaskPanelUI.Instance.SetTask("先生(？)からの返信を待つ");
+        // 一定時間後に返信メール着信（PCを閉じていても通知・コメントは出る。
+        // このオブジェクトはPC閉鎖で非アクティブ化されるため、常駐のMonologueUI上でタイマーを回す）
+        if (!notifyScheduled)
+        {
+            notifyScheduled = true;
+            MonologueUI.RunAfter(notifyDelaySeconds, OnMailArrived);
+        }
+    }
+
+    private void OnMailArrived()
+    {
+        if (notifySource == null)
+        {
+            notifySource = gameObject.AddComponent<AudioSource>();
+            notifySource.playOnAwake = false;
+            notifySource.spatialBlend = 0f;
+        }
+        if (mailNotifySe != null) notifySource.PlayOneShot(mailNotifySe);
+        MonologueUI.Show("メールが届いたか……？", null, 0.9f, true);
+        if (TaskPanelUI.Instance != null)
+            TaskPanelUI.Instance.SetTask("先生(？)からのメールを確認する");
+
+        // 先生(？)からの返信メールを一覧の先頭に追加
+        mails.Insert(0, new MailEntry
+        {
+            sender = "九十九堂事務所",
+            subject = "本日の集合について",
+            date = "今日 02:42:11",
+            email = "info@tsukumo***.jp",
+            body = "樋口 様のご紹介でご連絡いたします。\n本日19時までに、下記住所の事務所へお越しください。\n\n住所：××市××町1-2-3\n（最寄り駅から徒歩8分。看板は出ておりません）\n\n持ち物は、懐中電灯と、動きやすい服装のみで結構です。\n作業内容は到着後にご説明します。\n\nなお、現場で見聞きしたことは、外部に漏らさないようお願いいたします。\n日当と交通費は、作業終了後にお渡しします。\n\n――九十九堂（つくもどう）事務所"
+        });
+        PrewarmFontAtlas(); // 新メールの文字をアトラスへ登録
+        BuildMailList();
+        UpdatePreview(0);
     }
 
     private void UpdatePreview(int index)
